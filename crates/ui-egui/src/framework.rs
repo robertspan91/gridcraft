@@ -66,7 +66,7 @@ pub fn install_headless(ctx: &egui::Context) {
 /// Who GridCraft is to the framework's dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "gridcraft", name: "GridCraft", version: env!("CARGO_PKG_VERSION") })
+        Host::builder(AppInfo { id: "gridcraft", name: "COFI Hojas", version: env!("CARGO_PKG_VERSION") })
             .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png"))
             .build(),
     )
@@ -99,7 +99,8 @@ impl SheetApp {
     /// interface scale is the Interface Size preference: the runtime is the one writer of egui's zoom factor.
     fn frame_input(&mut self, _output: FrameOutput) -> FrameInput {
         let mode = if self.effective_dark { craft_theme::Mode::Dark } else { craft_theme::Mode::Light };
-        let mut root = RootEnv::new().mode(mode).scale(Scale::new(self.ui.zoom_factor()));
+        // The COFI logo blue; the theme derives its accent ramp from this seed in both modes.
+        let mut root = RootEnv::new().mode(mode).scale(Scale::new(self.ui.zoom_factor())).accent(Some(craft_theme::Rgba([0x20, 0x98, 0xC8, 0xFF])));
         // GridCraft's rule for every text field, the framework's ones included (the print page's Copies): Escape
         // leaves the field, and only the next Escape reaches the view (it closes File).
         root.escape_leaves_fields = true;

@@ -55,7 +55,7 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(channel: Channel) -> &'static str {
     match channel {
-        Channel::Stable => "GridCraft",
+        Channel::Stable => "COFI Hojas",
         Channel::NightlyV1 => "GridCraft Nightly",
     }
 }
@@ -132,7 +132,7 @@ mod tests {
         assert_eq!(NIGHTLY_PACKAGE_ID, "ai.storyteller.gridcraft.nightly");
         assert_ne!(NIGHTLY_PACKAGE_ID, id_for(Channel::NightlyV1));
         assert_ne!(NIGHTLY_PACKAGE_ID, id_for(Channel::Stable));
-        assert_eq!(name_for(Channel::Stable), "GridCraft");
+        assert_eq!(name_for(Channel::Stable), "COFI Hojas");
         assert_eq!(name_for(Channel::NightlyV1), "GridCraft Nightly");
         assert!(stable_services_for(Channel::Stable));
         assert!(!stable_services_for(Channel::NightlyV1));
