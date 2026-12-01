@@ -125,6 +125,15 @@ fn log_dir() -> Option<std::path::PathBuf> {
     app_dirs::log_dir()
 }
 
+/// The worker's name as COFI's installer asked for it (`%APPDATA%\COFI\usuario.txt`), if it did.
+///
+fn cofi_user_name() -> Option<String> {
+    let folder = std::env::var_os("APPDATA")?;
+    let text = std::fs::read_to_string(std::path::Path::new(&folder).join("COFI").join("usuario.txt")).ok()?;
+    let name = text.lines().next()?.trim().trim_start_matches('\u{feff}').trim();
+    (!name.is_empty() && name.chars().count() <= 64 && !name.chars().any(char::is_control)).then(|| name.to_string())
+}
+
 fn load_prefs(app: &mut SheetApp) {
     if !prefs_enabled() {
         return;
@@ -146,6 +155,12 @@ fn load_prefs(app: &mut SheetApp) {
         && let Ok(p) = serde_json::from_slice(&b)
     {
         app.session.prefs = p;
+    }
+    // COFI: until someone sets a name in Options, it is the one COFI's installer asked for.
+    if app.session.prefs.user_name == "GridCraft User"
+        && let Some(name) = cofi_user_name()
+    {
+        app.session.prefs.user_name = name;
     }
 }
 

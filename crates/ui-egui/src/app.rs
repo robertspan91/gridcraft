@@ -143,6 +143,8 @@ impl SheetApp {
         self.poll_printing(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::tick(self, ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::cofi_update::show(ctx);
         // Files read asynchronously (web file picker, dropped files).
         self.poll_async_opens();
         self.autosave(ctx);

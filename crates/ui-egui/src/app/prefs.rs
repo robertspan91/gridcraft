@@ -31,15 +31,19 @@ impl SheetApp {
     /// web). A found release opens the update prompt; nothing is shown when GridCraft is current.
     /// A nightly channel has no update feed of its own: the Launcher installs and replaces it.
     ///
-    /// COFI Hojas never looks: the feed is the original project's, and installing from it would
-    /// replace this build with theirs.
-    pub fn start_update_check(&mut self) {}
+    /// COFI Hojas never asks the original project's feed: installing from it would replace this
+    /// build with theirs. It looks for COFI's own releases instead (`cofi_update`).
+    pub fn start_update_check(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::cofi_update::start(false);
+    }
 
     /// Help ▸ Check for Updates…: look now, and say so when GridCraft is up to date or the check fails.
     pub fn check_for_updates(&mut self) {
-        // COFI Hojas is updated by COFI, not from the original project's releases.
-        if cfg!(not(target_arch = "wasm32")) {
-            self.message = Some((crate::channel::name().into(), "COFI Hojas is updated by COFI.".into()));
+        // COFI Hojas is updated from COFI's own releases, not the original project's.
+        #[cfg(not(target_arch = "wasm32"))]
+        if !cfg!(test) {
+            crate::cofi_update::start(true);
             return;
         }
         // Never from the nightly channel: a check would download into, and record in, the stable

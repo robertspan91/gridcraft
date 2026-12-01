@@ -63,6 +63,8 @@ pub mod text_box;
 mod text_direction;
 pub mod theme;
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cofi_update;
 mod updates_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod viewports;
