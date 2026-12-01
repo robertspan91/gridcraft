@@ -831,14 +831,27 @@ fn account(app: &mut SheetApp, ui: &mut Ui) {
     });
     ui.add_space(18.0);
     ui.horizontal(|ui| {
-        if square_button(ui, Icon::Info, lang.tr("About GridCraft")).clicked() {
+        if square_button(ui, Icon::Info, "Acerca de COFI Hojas").clicked() {
             app.open_dialog("about", json!({}));
         }
         ui.add_space(12.0);
         ui.vertical(|ui| {
             ui.add_space(14.0);
-            ui.label(RichText::new(lang.tr("About GridCraft")).font(theme::ui_bold(13.5)).color(t.text));
-            dim(ui, lang.tr("Version, contributors and the AI models that helped"));
+            ui.label(RichText::new("Acerca de COFI Hojas").font(theme::ui_bold(13.5)).color(t.text));
+            dim(ui, "Versión y origen del programa");
+        });
+    });
+    // COFI: the update check is here too, where people look for it.
+    ui.add_space(12.0);
+    ui.horizontal(|ui| {
+        if square_button(ui, Icon::Info, "Buscar actualizaciones").clicked() {
+            app.check_for_updates();
+        }
+        ui.add_space(12.0);
+        ui.vertical(|ui| {
+            ui.add_space(14.0);
+            ui.label(RichText::new("Buscar actualizaciones").font(theme::ui_bold(13.5)).color(t.text));
+            dim(ui, "Comprueba si hay una versión nueva de COFI Hojas. También se comprueba sola al abrir el programa.");
         });
     });
 }
