@@ -49,6 +49,8 @@ pub struct Dx12Adapter {
     pub device_type: DeviceType,
     /// Whether the adapter offers the limits eframe will ask for when it creates the device.
     pub meets_limits: bool,
+    /// An NVIDIA GPU (PCI vendor 0x10DE).
+    pub nvidia: bool,
 }
 
 /// The backends to initialize on Windows.
@@ -67,6 +69,15 @@ pub fn choose_backends(backend_override: Option<Backends>, dx12_adapters: &[Dx12
         return backends;
     }
     let hardware = |a: &&Dx12Adapter| a.device_type != DeviceType::Cpu;
+    // COFI: on NVIDIA under DirectX 12 a black line flashes across the sheet for a frame whenever
+    // the pointer moves (seen on an office PC; gone with WGPU_BACKEND=gl). When every GPU is an
+    // NVIDIA one, start on OpenGL; DirectX 12 is still the second start if OpenGL fails. A machine
+    // with another GPU beside it (a laptop's Intel or AMD chip) keeps DirectX 12, since OpenGL
+    // could land on that other driver.
+    let mut gpus = dx12_adapters.iter().filter(hardware).peekable();
+    if gpus.peek().is_some() && gpus.all(|a| a.nvidia) {
+        return Backends::GL;
+    }
     if dx12_adapters.iter().filter(hardware).any(|a| a.meets_limits) {
         Backends::DX12
     } else if !dx12_adapters.is_empty() && !dx12_adapters.iter().any(|a| hardware(&a)) {
@@ -159,7 +170,7 @@ fn probe_dx12(options: &NativeOptions) -> Vec<Dx12Adapter> {
             let required = (create.device_descriptor)(adapter).required_limits;
             let meets_limits = required.check_limits(&adapter.limits());
             log::info!("graphics: DirectX 12 adapter {:?} ({:?}, driver {:?}), limits ok: {meets_limits}", info.name, info.device_type, info.driver);
-            Dx12Adapter { device_type: info.device_type, meets_limits }
+            Dx12Adapter { device_type: info.device_type, meets_limits, nvidia: info.vendor == 0x10DE }
         })
         .collect()
 }
@@ -227,7 +238,18 @@ mod tests {
     }
 
     const fn adapter(device_type: DeviceType, meets_limits: bool) -> Dx12Adapter {
-        Dx12Adapter { device_type, meets_limits }
+        Dx12Adapter { device_type, meets_limits, nvidia: false }
+    }
+
+    #[test]
+    fn nvidia_only_machines_start_on_opengl_and_fall_back_to_directx() {
+        let nvidia = Dx12Adapter { device_type: DeviceType::DiscreteGpu, meets_limits: true, nvidia: true };
+        let warp = adapter(DeviceType::Cpu, true);
+        assert_eq!(choose_backends(None, &[nvidia, warp]), Backends::GL);
+        assert_eq!(fallback_backends(None, Backends::GL), Some(Backends::DX12));
+        // Beside another GPU, or when the user chose, nothing changes.
+        assert_eq!(choose_backends(None, &[nvidia, adapter(DeviceType::IntegratedGpu, true)]), Backends::DX12);
+        assert_eq!(choose_backends(Some(Backends::DX12), &[nvidia]), Backends::DX12);
     }
 
     #[test]
